@@ -1,0 +1,1919 @@
+{
+  "mode": "DRY RUN (canned responses, not from Serve)",
+  "base_url": "https://api.sandbox.serverobotics.com",
+  "started_utc": "2026-12-09T20:27:52Z",
+  "summary": [
+    {
+      "step": "power_up",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "nearby_count",
+      "ok": true,
+      "detail": "HTTP 200, 2 robots within 1 km"
+    },
+    {
+      "step": "quote",
+      "ok": true,
+      "detail": "HTTP 201, fee 799 cents, ETA 14 min"
+    },
+    {
+      "step": "create_job",
+      "ok": true,
+      "detail": "HTTP 201, job del_dry0001, status pending_courier_assignment"
+    },
+    {
+      "step": "advance_pickup_arrived",
+      "ok": true,
+      "detail": "advance -> pickup_arrived (HTTP 200); polled status pickup_arrived"
+    },
+    {
+      "step": "advance_dropoff_en_route",
+      "ok": true,
+      "detail": "advance -> dropoff_en_route (HTTP 200); polled status dropoff_en_route"
+    },
+    {
+      "step": "advance_dropoff_arrived",
+      "ok": true,
+      "detail": "advance -> dropoff_arrived (HTTP 200); polled status dropoff_arrived"
+    },
+    {
+      "step": "unlock_bin",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "advance_dropoff_complete",
+      "ok": true,
+      "detail": "advance -> dropoff_complete (HTTP 200); polled status dropoff_complete"
+    },
+    {
+      "step": "instant_return",
+      "ok": true,
+      "detail": "HTTP 201, job del_dry0002"
+    },
+    {
+      "step": "idempotent_retry",
+      "ok": true,
+      "detail": "Same key sent twice: HTTP 201 then 201, same job both times, no duplicate"
+    },
+    {
+      "step": "return_complete",
+      "ok": true,
+      "detail": "final status dropoff_complete"
+    },
+    {
+      "step": "simulate_rejection",
+      "ok": true,
+      "detail": "HTTP 503 code couriers_busy"
+    }
+  ],
+  "requests": [
+    {
+      "step": "power_up",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/power_up",
+      "request_headers": {},
+      "request_body": {
+        "fleets": [
+          {
+            "fleet_size": 2,
+            "robot_naming_prefix": "cor_linenloop-",
+            "start_gps": {
+              "lat": 34.0227,
+              "lng": -118.2798
+            },
+            "randomized_starting_offset_meters": 5,
+            "gps_telemetry_frequency": 1000,
+            "job_assignment_poll_frequency": 5000,
+            "auto_job_event_frequency": 20000,
+            "max_robot_speed_mph": 5,
+            "auto_advance_jobs": false
+          }
+        ]
+      },
+      "status": 200,
+      "response_body": [
+        {
+          "fleet": "dry-fleet",
+          "robots": [
+            "cor_dry-0",
+            "cor_dry-1"
+          ]
+        }
+      ],
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "nearby_count",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/robots/nearby_count?lat=34.0227&lng=-118.2798&radius_m=1000",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "count": 2,
+        "lat": 34.0227,
+        "lng": -118.2798,
+        "radius_m": 1000
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-53214fa1",
+        "dropoff_ready_time": "2026-12-09T20:29:52Z",
+        "dropoff_deadline": "2026-12-09T21:27:52Z",
+        "expires_in_seconds": 120
+      },
+      "status": 201,
+      "response_body": {
+        "quote_id": "dqt_dry0001",
+        "created": "2026-12-09T20:27:52Z",
+        "expires": "2026-12-09T20:32:52Z",
+        "fee": 799,
+        "currency": "USD",
+        "dropoff_eta": "2026-12-09T20:41:52Z",
+        "dropoff_estimate_minutes": 14,
+        "pickup_estimate_minutes": 3,
+        "external_ref_id": "linenloop-demo-53214fa1",
+        "suggested_spots": []
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "create_job",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs",
+      "request_headers": {},
+      "request_body": {
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "external_ref_id": "linenloop-demo-53214fa1",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "dropoff_ready_time": "2026-12-09T20:29:52Z",
+        "dropoff_deadline": "2026-12-09T21:27:52Z",
+        "undeliverable_action": "return",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        }
+      },
+      "status": 201,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "pending_courier_assignment",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": []
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "pending_courier_assignment",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": []
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "pickup_en_route",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_pickup_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0001/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "pickup_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "pickup_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "pickup_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_dropoff_en_route",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0001/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_en_route"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_en_route",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_en_route",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_dropoff_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0001/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "unlock_bin",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001/unlock",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_dropoff_complete",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0001/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_complete"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_complete",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0001",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0001",
+        "status": "dropoff_complete",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": "dqt_dry0001",
+        "external_order_id": "LL-60481C",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        },
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "undeliverable_action": "return",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "instant_return_first",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/instant",
+      "request_headers": {
+        "Idempotency-Key": "linenloop-return-d3b61b9655b545258b0b353010e9329a"
+      },
+      "request_body": {
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "dropoff_ready_time": "2026-12-09T20:29:52Z",
+        "dropoff_deadline": "2026-12-09T21:27:52Z",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        }
+      },
+      "status": 201,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "pending_courier_assignment",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": []
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "instant_return_retry",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/instant",
+      "request_headers": {
+        "Idempotency-Key": "linenloop-return-d3b61b9655b545258b0b353010e9329a"
+      },
+      "request_body": {
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "dropoff_ready_time": "2026-12-09T20:29:52Z",
+        "dropoff_deadline": "2026-12-09T21:27:52Z",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        }
+      },
+      "status": 201,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "pending_courier_assignment",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": []
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0002",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "pending_courier_assignment",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": []
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0002",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "pickup_en_route",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_return_pickup_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0002/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "pickup_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "pickup_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_return_dropoff_en_route",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0002/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_en_route"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "dropoff_en_route",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_return_dropoff_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0002/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "dropoff_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "unlock_bin_return",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0002/unlock",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "dropoff_arrived",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "advance_return_dropoff_complete",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_dry0002/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_complete"
+      },
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "dropoff_complete",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "poll_return",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_dry0002",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "delivery_id": "del_dry0002",
+        "status": "dropoff_complete",
+        "created": "2026-12-09T20:27:52Z",
+        "updated": "2026-12-09T20:27:52Z",
+        "currency": "USD",
+        "fee": 799,
+        "quote_id": null,
+        "external_order_id": "LL-60481C-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        },
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "undeliverable_action": "dispose",
+        "events": [],
+        "courier": {
+          "courier_id": "ptnr_dry.cor_dry-0",
+          "name": "cor_dry-0",
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        }
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    },
+    {
+      "step": "quote_rejected",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "simulate_rejection": "couriers_busy"
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "No courier capacity currently available."
+      },
+      "requested_at": "2026-12-09T20:27:52Z",
+      "duration_ms": 0
+    }
+  ],
+  "note": "Auth header and partner id are not recorded. Bodies trimmed."
+}

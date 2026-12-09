@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinenLoop · Plan your own loop</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#F4EFE6;--paper:#FFFFFF;--line:#E5DDCF;--ink:#1E2A3A;--mute:#7B7266;--sage:#4F8A8B;--clay:#C07A4F;--navy:#2C3E5A;--ready:#6A9A72;--brick:#B5523B;--flax:#EDE3D1;
+--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;--font:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--shadow:0 1px 2px rgba(60,45,25,.06),0 8px 24px rgba(60,45,25,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden;background-color:var(--bg);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 .5H6M.5 0V6' stroke='%23785A32' stroke-opacity='.05' stroke-width='.6'/%3E%3Cpath d='M0 3.5H6M3.5 0V6' stroke='%23785A32' stroke-opacity='.03' stroke-width='.5'/%3E%3C/svg%3E")}
+a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+nav{height:64px;display:flex;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;width:100%}
+.wm{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:500;font-size:23px;letter-spacing:-.01em;text-decoration:none}
+.wm svg{width:30px;height:30px}
+nav .back{font-size:15px;color:var(--mute);text-decoration:none}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;line-height:1.1;margin:0;font-weight:500}
+h1{font-size:clamp(34px,4.4vw,52px)}h1 em{color:var(--sage)}
+h2{font-size:25px;margin-bottom:6px}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 12px}
+.lead{color:var(--mute);font-size:18px;max-width:640px;margin:14px 0 0}
+.hero{padding:40px 0 20px}
+.samples{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 4px}
+.samples b{font-size:14px;color:var(--mute);font-weight:600;margin-right:4px}
+.chip{font:600 14px var(--font);border:1px solid var(--navy);color:var(--navy);background:transparent;border-radius:999px;padding:9px 16px;cursor:pointer;transition:transform .15s,background .2s}
+.chip:hover{background:var(--flax);transform:translateY(-1px)}
+.badge{display:inline-block;font:600 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:#8A5A36;background:var(--flax);border:1px dashed #B9A988;border-radius:4px;padding:3px 8px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start;padding-bottom:40px}
+.mapcol{position:sticky;top:16px}
+.mapcard{position:relative;border-radius:14px;border:1px solid var(--line);background:#F7F3EA;overflow:hidden;box-shadow:var(--shadow)}
+#map{height:min(78vh,720px);min-height:360px;background:#F7F3EA}
+.leaflet-tile-pane{filter:sepia(.45) saturate(.6) opacity(.75) contrast(.95)}
+.leaflet-container{font-family:var(--font)}
+.maptag{position:absolute;left:12px;bottom:12px;z-index:500;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:4px;pointer-events:none}
+.maphint{position:absolute;right:12px;top:12px;z-index:500;font-size:13px;color:var(--navy);background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px;box-shadow:var(--shadow);pointer-events:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.step{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sage);color:#fff;font:500 17px var(--serif);margin-right:10px;vertical-align:middle}
+.sub{color:var(--mute);font-size:14.5px;margin:0 0 14px}
+textarea{width:100%;min-height:110px;font:15px/1.5 var(--font);color:var(--ink);background:#FBF8F2;border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus{outline:2px solid var(--sage);outline-offset:-1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;font:600 15px var(--font);text-decoration:none;border:1px solid var(--navy);cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn.pri{background:var(--navy);color:#fff}.btn.sec{background:transparent;color:var(--navy)}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+.link{background:none;border:0;color:var(--mute);font:14px var(--font);text-decoration:underline;cursor:pointer;padding:6px}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:12px;display:none}
+.progress i{display:block;height:100%;width:0;background:var(--sage);transition:width .3s}
+.note{font-size:13.5px;color:var(--mute);margin-top:10px}
+.ulist{margin:14px 0 0;padding:0;list-style:none;max-height:150px;overflow:auto;font-size:14px}
+.ulist li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ulist span{color:var(--mute)}
+.hubs{display:grid;gap:10px}
+.hub{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,transform .15s,background .2s}
+.hub:hover{transform:translateY(-1px)}
+.hub.on{border-color:var(--navy);background:#FBF8F2}
+.hub .dot{width:20px;height:20px;border-radius:50%;background:var(--navy);flex:none;display:grid;place-items:center}
+.hub.on .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.hub b{display:block;font:500 18px var(--serif)}
+.hub small{color:var(--mute);font-size:13.5px}
+.best{font:600 10.5px var(--font);letter-spacing:.08em;text-transform:uppercase;background:var(--ready);color:#fff;border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+.sugg{background:var(--flax);border:1px solid #DCCFB6;border-radius:12px;padding:14px 16px;margin-top:14px}
+.sugg p{margin:0 0 10px;font-size:15px}
+.big{font:500 40px/1.05 var(--serif)}.big em{color:var(--sage)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.kpis div b{display:block;font:500 34px/1 var(--serif);font-variant-numeric:tabular-nums}
+.kpis div span{display:block;font-size:13px;color:var(--mute);margin-top:5px;line-height:1.3}
+.sent{font-size:17px;margin:0 0 6px}
+.pill{display:inline-block;font:600 12px var(--font);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.p-ready{background:#E3EEE5;color:#3F6B48}.p-far{background:#F4E3D6;color:#8A5A36}.p-out{background:#ECE8E1;color:#6B6358}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+.tl{list-style:none;margin:10px 0 0;padding:0;border-left:2px dashed #CDBFA6;margin-left:6px}
+.tl li{position:relative;padding:4px 0 10px 18px;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-7px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--sage)}
+.tl li.back::before{background:var(--clay)}.tl time{font:600 13px var(--mono);color:var(--navy);margin-right:8px}
+.areas{font-size:12.5px;color:var(--mute);margin-top:6px}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:14px}
+.pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.hubpin{width:26px;height:26px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font:600 12px var(--font)}
+.hubpin.h2{background:var(--sage)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.leaflet-marker-icon div{animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.mapcol{position:static;order:-1}#map{height:340px;min-height:300px}.kpis{grid-template-columns:1fr 1fr}.wrap{padding:0 16px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="loop" viewBox="0 0 32 32"><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.6"><path d="M16 4.5A11.5 11.5 0 0 0 16 27.5" stroke="#4F8A8B"/><path d="M16 27.5A11.5 11.5 0 0 0 16 4.5" stroke="#C07A4F"/></g><path d="M16 4.5l-3.2-2.2M16 4.5l-3.2 2.2" stroke="#4F8A8B" stroke-width="2" stroke-linecap="round" fill="none"/></symbol></defs></svg>
+<nav><div class="wrap"><a class="wm" href="index.html"><svg><use href="#loop"/></svg>LinenLoop</a><a class="back" href="index.html">Back to the replay</a></div></nav>
+<div class="wrap">
+<div class="hero"><p class="eyebrow">Plan your own loop</p>
+<h1>See how a robot loop would work for <em>your</em> rentals.</h1>
+<p class="lead">Add your units, pick a laundromat hub, and get a plain-language plan in about a minute.</p>
+<div class="samples"><b>Try a sample account</b>
+<button class="chip" data-s="lakeview">Lakeview host</button><button class="chip" data-s="miami">Miami condo manager</button><button class="chip" data-s="dallas">Dallas houses</button></div></div>
+<div class="grid">
+<div class="col">
+ <div class="card step" id="s1"><h2><span class="num">1</span>Add your units</h2>
+  <p class="sub">One address per line. Add a size if you like, like "12 Example St, Chicago, 3 bed". Or upload a CSV (address,beds,turnovers_per_month), or click the map to drop a pin.</p>
+  <textarea id="addr" placeholder="123 Example St, Chicago, 2 bed&#10;456 Sample Ave, Chicago, 1 bed"></textarea>
+  <div class="row"><button class="btn pri" id="addBtn">Add these addresses</button>
+   <label class="btn sec" style="margin:0">Upload CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label>
+   <button class="link" id="clearBtn">Clear my units</button></div>
+  <div class="progress" id="prog"><i></i></div><div class="note" id="pnote"></div>
+  <div class="note" id="saved">Your units stay in this browser only.</div>
+  <ul class="ulist" id="ulist"></ul>
+  <div class="row"><button class="btn pri" id="goBtn" disabled>Find my hub</button></div>
+ </div>
+ <div class="card step" id="s2" hidden><h2><span class="num">2</span>Your hub</h2><div id="s2b"></div></div>
+ <div class="card step" id="s3" hidden><h2><span class="num">3</span>Your plan</h2><div id="s3b"></div></div>
+</div>
+<div class="mapcol"><div class="mapcard"><div id="map"></div><div class="maphint">Click the map to drop a unit</div><div class="maptag" id="maptag">Distances are estimates</div></div>
+<div class="areas" id="areasNote"></div></div>
+</div></div>
+<footer><div class="wrap">Estimates only. A live version would confirm each address with Serve's delivery quote.</div></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Approximate service areas. NOT official -- confirm with Serve.
+const SERVE_AREAS=[
+ {city:'Chicago',name:'Lakeview / North Side',lat:41.94,lon:-87.65,r:6},
+ {city:'Los Angeles',name:'Hollywood',lat:34.098,lon:-118.33,r:3.5},
+ {city:'Los Angeles',name:'West Hollywood',lat:34.09,lon:-118.36,r:2.5},
+ {city:'Los Angeles',name:'Koreatown',lat:34.06,lon:-118.30,r:3},
+ {city:'Los Angeles',name:'Downtown LA',lat:34.05,lon:-118.25,r:3.5},
+ {city:'Los Angeles',name:'USC',lat:34.022,lon:-118.285,r:3},
+ {city:'Miami',name:'Miami',lat:25.80,lon:-80.18,r:12},
+ {city:'Dallas',name:'Dallas',lat:32.79,lon:-96.80,r:10},
+ {city:'Atlanta',name:'Atlanta',lat:33.76,lon:-84.39,r:9},
+ {city:'Alexandria, VA',name:'Alexandria',lat:38.805,lon:-77.05,r:6}
+].map(a=>({...a,label:'approximate — confirm with Serve'}));
+const MI=1.609344,WALK=1.25,MAXMI=1.5,DEF_TURN=8,SPEED=3.5,SWAP=4;
+const $=id=>document.getElementById(id);
+const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const walkMi=(a,b)=>km(a,b)*WALK/MI;
+const covered=(u,h)=>walkMi(u,h)<=MAXMI;
+const inArea=u=>SERVE_AREAS.some(a=>km(u,a)<=a.r);
+const w=u=>u.turn||DEF_TURN;
+function median(pts){ // turnover-weighted geometric median (Weiszfeld)
+ if(!pts.length)return null;const lat0=pts[0].lat,c=Math.cos(lat0*Math.PI/180);
+ const P=pts.map(p=>({x:(p.lon)*c*111.32,y:p.lat*110.57,w:w(p)}));
+ let sw=0,x=0,y=0;P.forEach(p=>{sw+=p.w;x+=p.x*p.w;y+=p.y*p.w});x/=sw;y/=sw;
+ for(let i=0;i<100;i++){let nx=0,ny=0,d=0;for(const p of P){const dd=Math.max(Math.hypot(p.x-x,p.y-y),1e-4);nx+=p.w/dd*p.x;ny+=p.w/dd*p.y;d+=p.w/dd}nx/=d;ny/=d;const mv=Math.hypot(nx-x,ny-y);x=nx;y=ny;if(mv<1e-6)break}
+ return{lat:y/110.57,lon:x/(c*111.32)};
+}
+// ---------- invented sample accounts (no real addresses) ----------
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function cluster(seed,lat,lon,n,spreadKm,off=0){const r=rng(seed),o=[];for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*spreadKm;o.push({label:'Unit '+(off+i+1),lat:lat+d*Math.sin(a)/110.57,lon:lon+d*Math.cos(a)/(111.32*Math.cos(lat*Math.PI/180)),beds:1+Math.floor(r()*3),turn:6+Math.floor(r()*9)})}return o}
+const SAMPLES={
+ lakeview:{title:'Lakeview host',units:[...cluster(11,41.943,-87.652,11,1.1),{label:'Unit 12',lat:41.985,lon:-87.60,beds:2,turn:8}],
+  cands:[{name:'Corner Wash & Fold',lat:41.9455,lon:-87.6525},{name:'Sudsy Lane Laundry',lat:41.938,lon:-87.659},{name:'Lakeside Launderette',lat:41.949,lon:-87.644},{name:'Maple Street Coin Wash',lat:41.929,lon:-87.665}]},
+ miami:{title:'Miami condo manager',units:[...cluster(22,25.775,-80.19,22,1.0),...cluster(23,25.845,-80.13,18,1.0,22)],
+  cands:[{name:'Sunny Day Wash & Fold',lat:25.776,lon:-80.192},{name:'Palm Court Laundromat',lat:25.770,lon:-80.185},{name:'Bayview Suds',lat:25.846,lon:-80.132},{name:'Coral Cove Cleaners',lat:25.840,lon:-80.125}]},
+ dallas:{title:'Dallas houses',units:[[32.78,-96.80,2,10],[32.80,-96.775,3,8],[32.95,-96.85,3,9],[32.70,-96.95,4,7],[32.62,-96.70,2,8],[32.86,-96.60,3,10],[32.752,-96.78,2,6],[33.05,-96.75,4,8],[32.55,-97.0,3,7]].map((a,i)=>({label:'Unit '+(i+1),lat:a[0],lon:a[1],beds:a[2],turn:a[3]})),
+  cands:[{name:'Oak Lawn Wash House',lat:32.785,lon:-96.795},{name:'Trinity Suds & Duds',lat:32.745,lon:-96.78},{name:'Preston Road Laundry',lat:32.94,lon:-96.85}]}
+};
+// ---------- state ----------
+const LS={units:'ll_units_v1',geo:'ll_geo_v1'};
+let units=[],sample=null,hubs=[],cand=null,second=null,map,layer,areaLayer;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function setUnits(u,s){units=u;sample=s||null;if(!s)save(LS.units,u);renderList();drawMap();$('goBtn').disabled=!units.length;
+ $('saved').innerHTML=s?'<span class="badge">AI sample</span> Invented units and laundromats. Nothing here is a real address.':'Your units stay in this browser only.'}
+// ---------- map ----------
+function initMap(){
+ map=L.map('map',{zoomControl:true,attributionControl:true}).setView([41.94,-87.65],11);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+ layer=L.layerGroup().addTo(map);areaLayer=L.layerGroup().addTo(map);
+ map.on('click',e=>{if(sample){sample=null;units=[];}units=units.concat([{label:'Pin '+(units.length+1),lat:+e.latlng.lat.toFixed(5),lon:+e.latlng.lng.toFixed(5),beds:2,turn:DEF_TURN}]);setUnits(units);});
+}
+const dot=(c,s)=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[14,14]});
+function drawMap(verd){
+ layer.clearLayers();const pts=[];
+ units.forEach((u,i)=>{const v=verd&&verd[i];const c=!v?'#7B7266':v==='ready'?'#6A9A72':v==='far'?'#C07A4F':'#9C9486';
+  L.marker([u.lat,u.lon],{icon:dot(c),title:u.label}).addTo(layer).bindTooltip(u.label);pts.push([u.lat,u.lon])});
+ hubs.forEach((h,i)=>{L.marker([h.lat,h.lon],{icon:L.divIcon({className:'',html:`<div class="hubpin ${i?'h2':''}">${i+1}</div>`,iconSize:[26,26]}),zIndexOffset:500}).addTo(layer).bindTooltip(h.name);
+  L.circle([h.lat,h.lon],{radius:MAXMI*MI/WALK*1000,color:i?'#4F8A8B':'#2C3E5A',weight:1.6,dashArray:'3 6',lineCap:'round',fill:true,fillOpacity:.05}).addTo(layer);pts.push([h.lat,h.lon])});
+ if(second&&!hubs.includes(second.pick)&&second.pick)L.circleMarker([second.pick.lat,second.pick.lon],{radius:9,color:'#4F8A8B',weight:2,dashArray:'3 4',fillColor:'#fff',fillOpacity:.8}).addTo(layer).bindTooltip('Suggested second hub');
+ if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:15});
+ areaLayer.clearLayers();
+ if(verd){let near=SERVE_AREAS.filter(a=>units.some(u=>km(u,a)<a.r*2.5));near.forEach(a=>L.circle([a.lat,a.lon],{radius:a.r*1000,color:'#C07A4F',weight:1,dashArray:'2 6',fill:false,interactive:false}).addTo(areaLayer));
+  $('areasNote').textContent=near.length?'Dotted clay circles: Serve areas shown on the map are approximate — confirm with Serve.':'';}
+ else $('areasNote').textContent='';
+}
+function renderList(){$('ulist').innerHTML=units.map(u=>`<li>${esc(u.label)}<span>${u.beds||'?'} bed · ${w(u)}/mo</span></li>`).join('')}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- geocoding (Nominatim, 1 req/sec, cached) ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let lastReq=0;
+async function geocode(q){
+ const cache=load(LS.geo,{}),k=q.toLowerCase();if(cache[k])return cache[k];
+ const wait=1100-(Date.now()-lastReq);if(wait>0)await sleep(wait);lastReq=Date.now();
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();
+  if(j[0]){const g={lat:+(+j[0].lat).toFixed(5),lon:+(+j[0].lon).toFixed(5)};cache[k]=g;save(LS.geo,cache);return g}}catch(e){}
+ return null;
+}
+function parseLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>{
+ const m=s.match(/^(.*?),\s*(\d+)\s*bed\s*$/i);return m?{addr:m[1],beds:+m[2]}:{addr:s,beds:2}})}
+function parseCsv(text){const rows=text.split(/\r?\n/).filter(s=>s.trim());if(rows.length&&/address/i.test(rows[0]))rows.shift();
+ return rows.map(r=>{const c=r.match(/("[^"]*"|[^,]+)/g)||[];const a=(c[0]||'').replace(/^"|"$/g,'').trim();const o={addr:a,beds:+c[1]||2};if(c[2]&&+c[2])o.turn=+c[2];return o}).filter(o=>o.addr)}
+async function addAddresses(items){
+ if(sample){sample=null;units=[]}
+ const p=$('prog');p.style.display='block';let i=0;const out=units.slice();
+ for(const it of items){i++;$('pnote').textContent=`Finding address ${i} of ${items.length}…`;p.firstElementChild.style.width=(i-1)/items.length*100+'%';
+  const g=await geocode(it.addr);
+  if(g)out.push({label:it.addr,lat:g.lat,lon:g.lon,beds:it.beds,turn:it.turn});else $('pnote').textContent='Could not find "'+it.addr+'" — skipped.';}
+ p.firstElementChild.style.width='100%';setTimeout(()=>p.style.display='none',600);
+ $('pnote').textContent=`Added ${out.length-units.length} of ${items.length}.`;setUnits(out);
+}
+// ---------- hubs ----------
+async function overpass(pt){
+ const q=`[out:json][timeout:15];(node["shop"="laundry"](around:2000,${pt.lat},${pt.lon});way["shop"="laundry"](around:2000,${pt.lat},${pt.lon});node["amenity"="laundry"](around:2000,${pt.lat},${pt.lon});way["amenity"="laundry"](around:2000,${pt.lat},${pt.lon}););out center;`;
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),16000);
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl.signal});
+  const j=await r.json();return j.elements.map(e=>({name:(e.tags&&e.tags.name)||'Laundromat',lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon})).filter(e=>e.lat!=null);
+ }catch(e){return null}
+}
+function rank(c,us){return c.map(h=>{const inr=us.filter(u=>covered(u,h));return{...h,n:inr.length,avg:inr.length?inr.reduce((s,u)=>s+walkMi(u,h),0)/inr.length:0}}).sort((a,b)=>b.n-a.n||a.avg-b.avg)}
+async function candidatesFor(us,pt){
+ if(sample)return rank(SAMPLES[sample].cands,us);
+ const r=await overpass(pt);
+ if(r&&r.length)return rank(r,us);
+ return null;
+}
+async function findHub(){
+ $('goBtn').disabled=true;$('goBtn').textContent='Finding…';
+ const pt=median(units);const ranked=await candidatesFor(units,pt);
+ let list;
+ if(ranked)list=ranked.slice(0,3);
+ else{const ideal={name:'Ideal hub spot — pick a laundromat near here',lat:pt.lat,lon:pt.lon,ideal:true};list=rank([ideal],units)}
+ cand={pt,list,fallback:!ranked,sel:0};hubs=[list[0]];second=null;
+ const unc=units.filter(u=>!covered(u,hubs[0]));
+ if(unc.length/units.length>.3){
+  const p2=median(unc);const r2=await candidatesFor(unc,p2);
+  second={unc:unc.length,pt:p2,pick:r2&&r2[0].n>=2?r2[0]:(!r2?{name:'Ideal second hub spot — pick a laundromat near here',lat:p2.lat,lon:p2.lon,ideal:true}:null),added:false};
+  if(second.pick&&second.pick.n==null)second.pick.n=unc.filter(u=>covered(u,second.pick)).length;
+ }
+ $('goBtn').disabled=false;$('goBtn').textContent='Find my hub';
+ render();$('s2').hidden=false;$('s3').hidden=false;
+ if(!new URLSearchParams(location.search).get('sample'))$('s2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function hubCard(h,i,on){return `<button class="hub ${on?'on':''}" data-i="${i}"><span class="dot"></span><span><b>${esc(h.name)}${i===0?'<span class="best">Best fit</span>':''}</b><small>${h.n} of ${units.length} units within 1.5 mi walk${h.n?` · about ${h.avg.toFixed(1)} mi on average`:''}</small></span></button>`}
+function render(){
+ // step 2
+ let h=`<p class="sub">We found the spot closest to the middle of your turnovers, then looked for laundromats nearby. Walking distance is estimated (straight line plus a bit for corners).</p>`;
+ if(cand.fallback)h+=`<p class="note" style="margin:0 0 10px">We couldn't look up nearby laundromats just now, so here is the ideal spot instead.</p>`;
+ h+=`<div class="hubs">${cand.list.map((c,i)=>hubCard(c,i,hubs[0]===c)).join('')}</div>`;
+ if(second){const s=second,p=s.pick;
+  h+=`<div class="sugg"><p><b>${Math.round(s.unc/units.length*100)}% of your units are out of reach of one hub.</b> ${p?(s.added?`A second hub is on the plan: <b>${esc(p.name)}</b>, within reach of ${p.n} more.`:`A second hub would bring ${p.n} more within reach: <b>${esc(p.name)}</b>.`):`The rest are too spread out for a second hub to help much.`}</p>${p?`<button class="btn ${s.added?'sec':'pri'}" id="h2Btn">${s.added?'Remove second hub':'Add second hub'}</button>`:''}</div>`}
+ $('s2b').innerHTML=h;
+ $('s2b').querySelectorAll('.hub').forEach(b=>b.onclick=()=>{const c=cand.list[+b.dataset.i];hubs=[c].concat(second&&second.added?[second.pick]:[]);render()});
+ const hb=$('h2Btn');if(hb)hb.onclick=()=>{second.added=!second.added;hubs=[hubs[0]].concat(second.added?[second.pick]:[]);render()};
+ plan();
+}
+// ---------- plan ----------
+const word=n=>['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||String(n);
+const fmt=m=>{m=Math.round(m);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function plan(){
+ const verd=units.map(u=>{if(!inArea(u))return'out';const best=Math.min(...hubs.map(h=>walkMi(u,h)));return best<=MAXMI?'ready':'far'});
+ const info=units.map((u,i)=>{const d=Math.min(...hubs.map(h=>walkMi(u,h)));const hub=hubs.reduce((a,b)=>walkMi(u,a)<=walkMi(u,b)?a:b);return{u,v:verd[i],d,hub,leg:d/SPEED*60+SWAP}});
+ const ready=info.filter(x=>x.v==='ready'),N=units.length;
+ const runs=ready.reduce((s,x)=>s+w(x.u)*(x.u.beds||2)*2,0);
+ const trips=ready.reduce((s,x)=>s+w(x.u)*(x.u.beds||2),0);
+ const avgLeg=ready.length?ready.reduce((s,x)=>s+x.leg*w(x.u)*(x.u.beds||2),0)/ready.reduce((s,x)=>s+w(x.u)*(x.u.beds||2),0):0;
+ const peak=runs/30*1.6,robots=ready.length?Math.max(1,Math.ceil(peak*avgLeg/(5*60))):0;
+ const pillT={ready:['Robot-ready','p-ready'],far:['Too far — car keeps it','p-far'],out:["Outside Serve's area — car keeps it",'p-out']};
+ let h='';
+ h+=`<div class="big"><em>${ready.length}</em> of ${N} units are robot-ready</div>`;
+ if(ready.length){h+=`<p class="sent" style="margin-top:10px">${word(robots)} robot${robots>1?'s':''} cover${robots>1?'':'s'} your busiest day. About ${Math.round(runs).toLocaleString()} robot runs a month would replace ${Math.round(trips).toLocaleString()} car round trips.</p>
+  <div class="kpis"><div><b>${Math.round(runs).toLocaleString()}</b><span>robot runs per month</span></div><div><b>${robots}</b><span>robot${robots>1?'s':''} on a busy day</span></div><div><b>${Math.round(trips).toLocaleString()}</b><span>car trips saved per month</span></div></div>`}
+ else h+=`<p class="sent" style="margin-top:10px">None of these units fit a robot loop yet. The car keeps them for now.</p>`;
+ h+=`<p class="note" style="margin-top:0">Estimates: walking distance is straight line × 1.25, robots at 3.5 mph, 8 turnovers a month where you left it blank, and a busy day at 1.6× average.</p>`;
+ h+=`<h3 style="font-size:19px;margin:20px 0 4px">Every unit</h3><table>${info.map(x=>`<tr><td>${esc(x.u.label)}</td><td><span class="pill ${pillT[x.v][1]}">${pillT[x.v][0]}</span></td></tr>`).join('')}</table>`;
+ if(ready.length){
+  const rows=[];ready.slice(0,3).forEach((x,j)=>{const co=11*60+j*9,tr=x.d/SPEED*60;
+   rows.push({t:co-tr-SWAP,c:'',s:`Clean linen leaves the hub for ${esc(x.u.label)}`});
+   rows.push({t:co+SWAP,c:'back',s:`Dirty linen leaves ${esc(x.u.label)} for the hub (checkout ${fmt(co)})`})});
+  rows.sort((a,b)=>a.t-b.t);
+  h+=`<h3 style="font-size:19px;margin:22px 0 0">A sample morning</h3><p class="note" style="margin:4px 0 0">The first six runs, with checkouts at 11:00 and staggered a few minutes apart.</p><ul class="tl">${rows.map(r=>`<li class="${r.c}"><time>${fmt(r.t)}</time>${r.s}</li>`).join('')}</ul>`}
+ $('s3b').innerHTML=h;drawMap(verd);
+}
+// ---------- wiring ----------
+$('addBtn').onclick=()=>{const t=$('addr').value;if(t.trim()){addAddresses(parseLines(t));$('addr').value=''}};
+$('csv').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addAddresses(parseCsv(r.result));r.readAsText(f);e.target.value=''};
+$('clearBtn').onclick=()=>{units=[];sample=null;hubs=[];second=null;save(LS.units,[]);$('pnote').textContent='';setUnits([]);$('s2').hidden=$('s3').hidden=true;drawMap()};
+$('goBtn').onclick=findHub;
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>loadSample(b.dataset.s));
+function loadSample(k){const s=SAMPLES[k];if(!s)return;setUnits(s.units.map(u=>({...u})),k);findHub()}
+initMap();
+const sp=new URLSearchParams(location.search).get('sample');
+if(sp&&SAMPLES[sp])loadSample(sp);else{const u=load(LS.units,[]);if(u.length)setUnits(u);}
+</script></body></html>
