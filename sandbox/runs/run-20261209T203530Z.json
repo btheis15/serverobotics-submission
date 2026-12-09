@@ -1,0 +1,3034 @@
+{
+  "mode": "LIVE (Serve sandbox)",
+  "base_url": "https://api.sandbox.serverobotics.com",
+  "started_utc": "2026-12-09T20:34:42Z",
+  "summary": [
+    {
+      "step": "power_up",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "nearby_count",
+      "ok": true,
+      "detail": "HTTP 200, 2 robots within 1 km"
+    },
+    {
+      "step": "quote",
+      "ok": true,
+      "detail": "HTTP 201, fee 0 cents, ETA 10 min"
+    },
+    {
+      "step": "create_job",
+      "ok": true,
+      "detail": "HTTP 201, job del_hyRWL-V6RQKeEDm8vhkz1w, status pickup_en_route"
+    },
+    {
+      "step": "advance_pickup_arrived",
+      "ok": true,
+      "detail": "advance -> pickup_arrived (HTTP 200); polled status pickup_arrived"
+    },
+    {
+      "step": "advance_dropoff_en_route",
+      "ok": true,
+      "detail": "advance -> dropoff_en_route (HTTP 200); polled status dropoff_en_route"
+    },
+    {
+      "step": "advance_dropoff_arrived",
+      "ok": true,
+      "detail": "advance -> dropoff_arrived (HTTP 200); polled status dropoff_arrived"
+    },
+    {
+      "step": "unlock_bin",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "advance_dropoff_complete",
+      "ok": true,
+      "detail": "advance -> dropoff_complete (HTTP 200); polled status dropoff_complete"
+    },
+    {
+      "step": "instant_return",
+      "ok": true,
+      "detail": "HTTP 201, job del_fyT5iftbQqOi_fvgWEgDnw"
+    },
+    {
+      "step": "idempotent_retry",
+      "ok": true,
+      "detail": "Same key sent twice: HTTP 201 then 201, same job both times, no duplicate"
+    },
+    {
+      "step": "return_complete",
+      "ok": true,
+      "detail": "final status dropoff_complete"
+    },
+    {
+      "step": "simulate_rejection",
+      "ok": true,
+      "detail": "HTTP 503 code couriers_busy"
+    }
+  ],
+  "requests": [
+    {
+      "step": "power_up",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/power_up",
+      "request_headers": {},
+      "request_body": {
+        "fleets": [
+          {
+            "fleet_size": 2,
+            "robot_naming_prefix": "cor_linenloop-",
+            "start_gps": {
+              "lat": 34.0227,
+              "lng": -118.2798
+            },
+            "randomized_starting_offset_meters": 5,
+            "gps_telemetry_frequency": 1000,
+            "job_assignment_poll_frequency": 5000,
+            "auto_job_event_frequency": 20000,
+            "max_robot_speed_mph": 5,
+            "auto_advance_jobs": false
+          }
+        ]
+      },
+      "status": 200,
+      "response_body": [
+        {
+          "fleet_reservation": [
+            "flt_QV-gQUmHRY63PkOyASHO8g"
+          ],
+          "fleet_id": "flt_QV-gQUmHRY63PkOyASHO8g",
+          "robots": [
+            "cor_linenloop-1",
+            "cor_linenloop-2"
+          ],
+          "config_fleet_id": "flt_QV-gQUmHRY63PkOyASHO8g"
+        }
+      ],
+      "requested_at": "2026-12-09T20:34:42Z",
+      "duration_ms": 492
+    },
+    {
+      "step": "fleet_status",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/status",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": [
+        {
+          "is_ready": true,
+          "fleet_reservation": [
+            "flt_QV-gQUmHRY63PkOyASHO8g"
+          ],
+          "fleet_id": "flt_QV-gQUmHRY63PkOyASHO8g",
+          "robot_id": "cor_linenloop-2",
+          "gps_frequency": 1000
+        },
+        {
+          "is_ready": true,
+          "fleet_reservation": [
+            "flt_QV-gQUmHRY63PkOyASHO8g"
+          ],
+          "fleet_id": "flt_QV-gQUmHRY63PkOyASHO8g",
+          "robot_id": "cor_linenloop-1",
+          "gps_frequency": 1000
+        }
+      ],
+      "requested_at": "2026-12-09T20:34:42Z",
+      "duration_ms": 188
+    },
+    {
+      "step": "nearby_count",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/robots/nearby_count?lat=34.0227&lng=-118.2798&radius_m=1000",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "count": 2,
+        "lat": 34.0227,
+        "lng": -118.2798,
+        "radius_m": 1000.0
+      },
+      "requested_at": "2026-12-09T20:34:42Z",
+      "duration_ms": 177
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:34:42Z",
+      "duration_ms": 319
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:34:48Z",
+      "duration_ms": 327
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:34:53Z",
+      "duration_ms": 373
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:34:58Z",
+      "duration_ms": 324
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:35:04Z",
+      "duration_ms": 382
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:35:09Z",
+      "duration_ms": 312
+    },
+    {
+      "step": "quote",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "expires_in_seconds": 120
+      },
+      "status": 201,
+      "response_body": {
+        "currency": "USD",
+        "created": "2026-12-09T20:35:15.145989Z",
+        "expires": "2026-12-09T20:37:15.145928Z",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "suggested_spots": [],
+        "pickup_estimate_minutes": 1,
+        "dropoff_estimate_minutes": 10,
+        "dropoff_eta": "2026-12-09T20:45:15.210807Z",
+        "fee": 0,
+        "external_ref_id": "linenloop-demo-d2132e52"
+      },
+      "requested_at": "2026-12-09T20:35:15Z",
+      "duration_ms": 607
+    },
+    {
+      "step": "create_job",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs",
+      "request_headers": {},
+      "request_body": {
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "external_ref_id": "linenloop-demo-d2132e52",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "notes": "Linen hub: load the clean set into the bin."
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect."
+        },
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "undeliverable_action": "return",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03"
+        }
+      },
+      "status": 201,
+      "response_body": {
+        "status": "pickup_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:16.224155Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:36:15.210807Z",
+        "dropoff_eta": "2026-12-09T20:45:15.210807Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:15Z",
+      "duration_ms": 757
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_hyRWL-V6RQKeEDm8vhkz1w",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "pickup_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:16.344732Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:19.537591Z",
+        "dropoff_eta": "2026-12-09T20:43:48.537591Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:16Z",
+      "duration_ms": 202
+    },
+    {
+      "step": "advance_pickup_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_hyRWL-V6RQKeEDm8vhkz1w/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "pickup_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "pickup_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:16.822917Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:19.344613Z",
+        "dropoff_eta": "2026-12-09T20:43:48.344613Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:16Z",
+      "duration_ms": 416
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_hyRWL-V6RQKeEDm8vhkz1w",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "pickup_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:16.822917Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:16.773749Z",
+        "dropoff_eta": "2026-12-09T20:43:50.166918Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:18Z",
+      "duration_ms": 195
+    },
+    {
+      "step": "advance_dropoff_en_route",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_hyRWL-V6RQKeEDm8vhkz1w/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_en_route"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:18.412411Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:19.344613Z",
+        "dropoff_eta": "2026-12-09T20:43:48.344613Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:18Z",
+      "duration_ms": 394
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_hyRWL-V6RQKeEDm8vhkz1w",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:18.412411Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:16.773749Z",
+        "dropoff_eta": "2026-12-09T20:43:46.774611Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:19Z",
+      "duration_ms": 210
+    },
+    {
+      "step": "advance_dropoff_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_hyRWL-V6RQKeEDm8vhkz1w/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:19.989424Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_RBtUu1YzTIKqv0QZpMg0XQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:20.043016Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:19.344613Z",
+        "dropoff_eta": "2026-12-09T20:43:48.344613Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:19Z",
+      "duration_ms": 401
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_hyRWL-V6RQKeEDm8vhkz1w",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:19.989424Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_RBtUu1YzTIKqv0QZpMg0XQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:20.043016Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:16.773749Z",
+        "dropoff_eta": "2026-12-09T20:35:19.989424Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:21Z",
+      "duration_ms": 225
+    },
+    {
+      "step": "unlock_bin",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/del_hyRWL-V6RQKeEDm8vhkz1w/unlock",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:19.989424Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_RBtUu1YzTIKqv0QZpMg0XQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:15.906230Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_LFibkVeXSni1zRshvvnzHg"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:20.043016Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:19.344613Z",
+        "dropoff_eta": "2026-12-09T20:43:48.344613Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:21Z",
+      "duration_ms": 175
+    },
+    {
+      "step": "advance_dropoff_complete",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_hyRWL-V6RQKeEDm8vhkz1w/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_complete"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_complete",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:21.809143Z",
+            "event_name": "dropoff_complete",
+            "event_id": "evt_1W0xT3nVQLWpvDNE2KWvyg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:19.989424Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_RBtUu1YzTIKqv0QZpMg0XQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          "... 1 more"
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:21.852576Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:19.344613Z",
+        "dropoff_eta": "2026-12-09T20:43:48.344613Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:21Z",
+      "duration_ms": 413
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_hyRWL-V6RQKeEDm8vhkz1w",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_complete",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:21.809143Z",
+            "event_name": "dropoff_complete",
+            "event_id": "evt_1W0xT3nVQLWpvDNE2KWvyg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:19.989424Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_RBtUu1YzTIKqv0QZpMg0XQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:18.374506Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_qsVgCa80TI6gGnrSi0t63g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.773749Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_i4RdnX6hQeeI0Uq86nlEBQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:16.176132Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_GX4kzWioS1qLL58Q2iMIMg"
+          },
+          "... 1 more"
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:15.839838Z",
+        "updated": "2026-12-09T20:35:21.852576Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02267031370799,
+            "lng": -118.2797933393944
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_hyRWL-V6RQKeEDm8vhkz1w",
+        "quote_id": "dqt_ceZoz84ASxGQyrPnWw0yWw",
+        "external_order_id": "LL-DAAB89",
+        "undeliverable_action": "return",
+        "pickup": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": "Linen hub: load the clean set into the bin.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": "Leave the bin at the guest-unit door; cleaner will collect.",
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:36:42Z",
+        "dropoff_deadline": "2026-12-09T21:34:42Z",
+        "pickup_eta": "2026-12-09T20:35:16.773749Z",
+        "dropoff_eta": "2026-12-09T20:35:19.989424Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": "linenloop-demo-d2132e52",
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:23Z",
+      "duration_ms": 202
+    },
+    {
+      "step": "instant_return_first",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/instant",
+      "request_headers": {
+        "Idempotency-Key": "linenloop-return-aa627f55d2344f1eb1afa67acf269bd7"
+      },
+      "request_body": {
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "external_order_id": "LL-DAAB89-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        }
+      },
+      "status": 201,
+      "response_body": {
+        "status": "pickup_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:24.175377Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:43:23.440082Z",
+        "dropoff_eta": "2026-12-09T20:52:23.440082Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:23Z",
+      "duration_ms": 1098
+    },
+    {
+      "step": "instant_return_retry",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/instant",
+      "request_headers": {
+        "Idempotency-Key": "linenloop-return-aa627f55d2344f1eb1afa67acf269bd7"
+      },
+      "request_body": {
+        "pickup": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "dropoff": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "external_order_id": "LL-DAAB89-R",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "courier_unlock_code": "4826",
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "partner_metadata": {
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07",
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return"
+        }
+      },
+      "status": 201,
+      "response_body": {
+        "status": "pickup_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:24.175377Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:43:23.440082Z",
+        "dropoff_eta": "2026-12-09T20:52:23.440082Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:24Z",
+      "duration_ms": 175
+    },
+    {
+      "step": "poll_job",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_fyT5iftbQqOi_fvgWEgDnw",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "pickup_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:24.359507Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:42:53.703590Z",
+        "dropoff_eta": "2026-12-09T20:51:22.703590Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:24Z",
+      "duration_ms": 232
+    },
+    {
+      "step": "advance_return_pickup_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_fyT5iftbQqOi_fvgWEgDnw/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "pickup_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "pickup_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:24.924947Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_rqo6xBmXRpqL-s1bXsrXtg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:24.973174Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:42:53.359351Z",
+        "dropoff_eta": "2026-12-09T20:51:22.359351Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:24Z",
+      "duration_ms": 403
+    },
+    {
+      "step": "advance_return_dropoff_en_route",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_fyT5iftbQqOi_fvgWEgDnw/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_en_route"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_en_route",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:26.324048Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_xEidffj5R96pEakoNEwh4g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.924947Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_rqo6xBmXRpqL-s1bXsrXtg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:26.377440Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:42:53.359351Z",
+        "dropoff_eta": "2026-12-09T20:51:22.359351Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:26Z",
+      "duration_ms": 397
+    },
+    {
+      "step": "advance_return_dropoff_arrived",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_fyT5iftbQqOi_fvgWEgDnw/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_arrived"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:27.738578Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_0dPiZqoSS-Ox98FnbslrVA"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:26.324048Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_xEidffj5R96pEakoNEwh4g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.924947Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_rqo6xBmXRpqL-s1bXsrXtg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:27.780925Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:42:53.359351Z",
+        "dropoff_eta": "2026-12-09T20:51:22.359351Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:27Z",
+      "duration_ms": 333
+    },
+    {
+      "step": "unlock_bin_return",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/jobs/del_fyT5iftbQqOi_fvgWEgDnw/unlock",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_arrived",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:27.738578Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_0dPiZqoSS-Ox98FnbslrVA"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:26.324048Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_xEidffj5R96pEakoNEwh4g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.924947Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_rqo6xBmXRpqL-s1bXsrXtg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.015156Z",
+            "event_name": "reserved_courier",
+            "event_id": "evt_dCLI-rbjTM6TEIJ-LxQx3A"
+          }
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:27.780925Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:42:53.359351Z",
+        "dropoff_eta": "2026-12-09T20:51:22.359351Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:28Z",
+      "duration_ms": 220
+    },
+    {
+      "step": "advance_return_dropoff_complete",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/simulated_fleet/jobs/del_fyT5iftbQqOi_fvgWEgDnw/advance",
+      "request_headers": {},
+      "request_body": {
+        "target_stage": "dropoff_complete"
+      },
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_complete",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:29.296063Z",
+            "event_name": "dropoff_complete",
+            "event_id": "evt_jvKHBDRhSkGfy7bVxo4ZVQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:27.738578Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_0dPiZqoSS-Ox98FnbslrVA"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:26.324048Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_xEidffj5R96pEakoNEwh4g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.924947Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_rqo6xBmXRpqL-s1bXsrXtg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          "... 1 more"
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:29.323512Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:42:53.359351Z",
+        "dropoff_eta": "2026-12-09T20:51:22.359351Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:29Z",
+      "duration_ms": 409
+    },
+    {
+      "step": "poll_return",
+      "method": "GET",
+      "path": "/v2/partners/{partner_id}/jobs/del_fyT5iftbQqOi_fvgWEgDnw",
+      "request_headers": {},
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "status": "dropoff_complete",
+        "events": [
+          {
+            "timestamp": "2026-12-09T20:35:29.296063Z",
+            "event_name": "dropoff_complete",
+            "event_id": "evt_jvKHBDRhSkGfy7bVxo4ZVQ"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:27.738578Z",
+            "event_name": "dropoff_arrived",
+            "event_id": "evt_0dPiZqoSS-Ox98FnbslrVA"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:26.324048Z",
+            "event_name": "dropoff_en_route",
+            "event_id": "evt_xEidffj5R96pEakoNEwh4g"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.924947Z",
+            "event_name": "arrived_pick_up",
+            "event_id": "evt_rqo6xBmXRpqL-s1bXsrXtg"
+          },
+          {
+            "timestamp": "2026-12-09T20:35:24.118541Z",
+            "event_name": "courier_dispatched",
+            "event_id": "evt_hP0RMxvjSxqDwfjyTq-VIQ"
+          },
+          "... 1 more"
+        ],
+        "currency": null,
+        "created": "2026-12-09T20:35:23.972599Z",
+        "updated": "2026-12-09T20:35:29.323512Z",
+        "courier": {
+          "name": "simulated_robot-ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1",
+          "location": {
+            "lat": 34.02269676232693,
+            "lng": -118.27979311096924
+          },
+          "courier_id": "ptnr_mE4qRi7wQVmpc6xlUDybzg.cor_linenloop-1"
+        },
+        "delivery_id": "del_fyT5iftbQqOi_fvgWEgDnw",
+        "quote_id": "dqt_O67oLcyNT1GyrEVUQGpM6A",
+        "external_order_id": "LL-DAAB89-R",
+        "undeliverable_action": "dispose",
+        "pickup": {
+          "id": null,
+          "name": "Unit (sandbox)",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3375 S Hoover St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "dropoff": {
+          "id": null,
+          "name": "LinenLoop hub",
+          "address": {
+            "state": "CA",
+            "city": "Los Angeles",
+            "country": "US",
+            "street_address_1": "3201 S Figueroa St",
+            "zip_code": "90007",
+            "street_address_2": null
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          },
+          "spot_id": null,
+          "notes": null,
+          "phone_number": null,
+          "spot_source": null,
+          "original_location": null,
+          "selected_spot_id": null
+        },
+        "courier_unlock_code": "4826",
+        "delivery_items": [
+          {
+            "name": "Queen linen set (used)",
+            "quantity": 1
+          }
+        ],
+        "pickup_ready_time": null,
+        "pickup_deadline": null,
+        "dropoff_ready_time": "2026-12-09T20:37:23Z",
+        "dropoff_deadline": "2026-12-09T21:35:23Z",
+        "pickup_eta": "2026-12-09T20:35:24.924947Z",
+        "dropoff_eta": "2026-12-09T20:35:27.738578Z",
+        "fee": 0,
+        "partner_metadata": {
+          "cleaner_id": "CLN-DEMO-03",
+          "leg": "return",
+          "reservation_id": "RES-DEMO-1042",
+          "unit_id": "UNIT-DEMO-07"
+        },
+        "cancel_reason": null,
+        "eta_source": "manhattan",
+        "partner_delivery_id": null,
+        "partner_out_of_sync": false
+      },
+      "requested_at": "2026-12-09T20:35:30Z",
+      "duration_ms": 220
+    },
+    {
+      "step": "quote_rejected",
+      "method": "POST",
+      "path": "/v2/partners/{partner_id}/quotes",
+      "request_headers": {},
+      "request_body": {
+        "pickup": {
+          "name": "LinenLoop hub",
+          "address": {
+            "street_address_1": "3201 S Figueroa St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0227,
+            "lng": -118.2798
+          }
+        },
+        "dropoff": {
+          "name": "Unit (sandbox)",
+          "address": {
+            "street_address_1": "3375 S Hoover St",
+            "city": "Los Angeles",
+            "state": "CA",
+            "zip_code": "90007",
+            "country": "US"
+          },
+          "location": {
+            "lat": 34.0226,
+            "lng": -118.2835
+          }
+        },
+        "simulate_rejection": "couriers_busy"
+      },
+      "status": 503,
+      "response_body": {
+        "code": "couriers_busy",
+        "detail": "All of our couriers are currently busy."
+      },
+      "requested_at": "2026-12-09T20:35:30Z",
+      "duration_ms": 159
+    }
+  ],
+  "note": "Auth header and partner id are not recorded. Bodies trimmed."
+}

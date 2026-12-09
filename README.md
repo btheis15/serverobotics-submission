@@ -46,7 +46,7 @@ A redacted transcript (no key, no auth headers) is written to `sandbox/runs/`. D
 
 ## Latest run
 
-DRY RUN (canned responses shaped like the Serve docs, not a call to Serve): 13 of 13 steps passed, covering fleet power-up, quote, job, staged advance, bin unlock, idempotent instant return job (same key twice, one job) and the couriers_busy fallback (`sandbox/runs/run-DRYRUN-20261209T202752Z.json`). The live sandbox run is waiting on the API key.
+LIVE in Serve's sandbox (Dec 9, 2026, using the public demo partner Serve publishes on its sandbox page): 13 of 13 steps passed. It covers fleet power-up, the quote (with retries through the warm-up couriers_busy), the job, a staged advance to dropoff, the bin unlock, the return run as an instant job sent twice with the same idempotency key (one job), and the couriers_busy fallback. Transcript: `sandbox/runs/run-20261209T203530Z.json`. An earlier offline dry run is kept as `sandbox/runs/run-DRYRUN-20261209T202752Z.json`.
 
 ## Repo layout
 
