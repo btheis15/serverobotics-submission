@@ -246,7 +246,7 @@ body.present #replay .rhead{margin-bottom:20px}body.present #replay h2{font-size
 body.present #bigCard{min-height:0;height:calc(100vh - 190px)}
 @media (min-width:900px){body.present .rgrid{grid-template-columns:1fr 380px}}
 @media (max-width:899px){html.pm{overflow:auto}body.present section.cur{min-height:100svh;align-items:flex-start;padding:56px 0 48px}
- body.present #top{padding-top:56px}body.present #bigCard{height:46svh}body.present #replay h2{font-size:24px}body.present #replay .rhead{margin-bottom:12px}body.present #replay .asub,body.present #replay .ans .eyebrow{display:none}body.present #replay .ans{padding:14px 18px}body.present .rgrid{gap:12px}
+ body.present #top{padding-top:56px}body.present #bigCard{height:58svh;aspect-ratio:auto;width:100%}body.present #sideCol>.card:nth-child(n+2){display:none}body.present #replay h2{font-size:24px}body.present #replay .rhead{margin-bottom:12px}body.present #replay .asub,body.present #replay .ans .eyebrow{display:none}body.present #replay .ans{padding:14px 18px}body.present .rgrid{gap:12px}
  body.present .beat{left:12px;right:12px;bottom:34px;max-width:none;font-size:17px;padding:10px 14px}
  body.present .closing h2{font-size:40px}}
 body.present #replay .feed{display:none}
@@ -470,6 +470,12 @@ const HUB={};
 for(const h in D.hubs){CURH=h;const d=D.hubs[h];const legs=d.legs.map(l=>{const xs=[],ys=[],cum=[0];for(let i=0;i<l[4].length;i+=2){xs.push(l[4][i]/10);ys.push(l[4][i+1]/10);const n=xs.length-1;if(n>0)cum.push(cum[n-1]+Math.hypot(xs[n]-xs[n-1],ys[n]-ys[n-1]))}return{r:l[0],t0:l[1],t1:l[2],k:l[3],xs,ys,cum,len:cum[cum.length-1]}});
  const units=d.units.map(u=>({x:u[0]/10,y:u[1]/10,beds:u[2],same:!!u[3],first:u[4],ready:u[5]}));
  const same=units.filter(u=>u.same);const _bk=legs.filter(l=>l.k===0).sort((a,b)=>a.t1-b.t1||a.t0-b.t0);legs.forEach(l=>{const e=l.xs.length-1;if(l.k===0)l.unit=nearU(units,l.xs[e],l.ys[e]);else if(l.k===1)l.unit=nearU(units,l.xs[0],l.ys[0])});{if(_bk[0])SPECIAL[h]=_bk[0].unit}
+ {// spread demo houses apart so none overlap, then reattach each run's curb end to its house
+  const bb=d.bbox,D=Math.max(bb[2]-bb[0],bb[3]-bb[1])*.1,hx=d.hub[0]/10,hy=d.hub[1]/10,o=units.map(u=>[u.x,u.y]);
+  for(let it=0;it<120;it++)units.forEach((a,i)=>{for(let j=i+1;j<units.length;j++){const b=units[j];let dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy);if(q<1e-6){dx=1;dy=0;q=1e-6}if(q<D){const m=(D-q)/2/q;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
+   const dx=a.x-hx,dy=a.y-hy,q=Math.hypot(dx,dy)||1e-6;if(q<D*1.3){const m=(D*1.3-q)/q;a.x+=dx*m;a.y+=dy*m}
+   const ox=a.x-o[i][0],oy=a.y-o[i][1],od=Math.hypot(ox,oy),mx=D*2.2;if(od>mx){a.x=o[i][0]+ox/od*mx;a.y=o[i][1]+oy/od*mx}const k=D*.5;a.x=Math.min(bb[2]-k,Math.max(bb[0]+k,a.x));a.y=Math.min(bb[3]-k,Math.max(bb[1]+k,a.y));});
+  legs.forEach(l=>{if(l.unit==null||l.k>1)return;const u=units[l.unit],e=l.k===0?l.xs.length-1:0;l.xs[e]=u.x;l.ys[e]=u.y;l.cum=[0];for(let n=1;n<l.xs.length;n++)l.cum.push(l.cum[n-1]+Math.hypot(l.xs[n]-l.xs[n-1],l.ys[n]-l.ys[n-1]));l.len=l.cum[l.cum.length-1]})}
  HUB[h]={sameDone:Math.max(...units.filter(u=>u.same).map(u=>u.ready)),lastLeg:Math.max(...legs.filter(l=>l.k<2).map(l=>l.t1)),firstOut:Math.min(...legs.filter(l=>l.k===0).map(l=>l.t0)),lastOut:Math.max(...legs.filter(l=>l.k===0).map(l=>l.t1)),bb:d.bbox,hub:[d.hub[0]/10,d.hub[1]/10],nr:d.nrobots,legs,units,same,runs:legs.filter(l=>l.k<2),events:mkEvents(legs,units),tasks:mkTasks(legs)}}CURH=null;
 function mkTasks(legs){const T=[];legs.forEach((l,i)=>{if(l.k<2)T.push({id:i,u:l.unit,k:l.k,t0:l.t0,t1:l.t1,end:l.k===0?l.t1+3:l.t1+8})});
  const by={};T.forEach(x=>{(by[x.u+'_'+x.k]=by[x.u+'_'+x.k]||[]).push(x)});
