@@ -232,6 +232,10 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .pdots{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:95;display:none;gap:8px}
 .pdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}.pdots i.on{background:var(--navy);transform:scale(1.4)}
+#pexit{display:none;position:fixed;top:14px;right:16px;z-index:9999;font:600 13px var(--font);color:var(--navy);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+body.present #pexit{display:block}
+body.present #planCta,body.present #top .cta{display:none}
+@media (min-width:900px){body.present .fit{grid-template-columns:repeat(5,1fr);margin-top:36px}body.present .fit .card,body.present .fit .card:nth-child(4),body.present .fit .card:nth-child(5){grid-column:auto;padding:24px}body.present .fit .big{font-size:38px}}
 body.present .pdots{display:flex}
 html.pm{overflow:hidden}
 body.present nav,body.present .ctrl,body.present .hint,body.present #whatif,body.present #roleseg,body.present #hubseg,body.present footer,body.present .rhead .eyebrow{display:none}
@@ -381,7 +385,7 @@ body.present .runbar,body.present #sched,body.present #runCard{display:none!impo
   </div>
  </div>
 </div></section>
-<div class="wrap" style="padding:36px 32px;text-align:center"><a class="btn pri" href="planner.html">Plan your own loop</a></div>
+<div class="wrap" id="planCta" style="padding:36px 32px;text-align:center"><a class="btn pri" href="planner.html">Plan your own loop</a></div>
 
 <section id="how"><div class="wrap">
  <div class="rv"><p class="eyebrow">How one run works</p><h2>From checkout to a made&nbsp;bed.</h2></div>
@@ -868,6 +872,8 @@ function present(on,i){PT.on=on;document.body.classList.toggle('present',on);doc
   setTimeout(()=>pgo(i||0),60)}
  else{clearTimeout(PT.to);clearInterval(PT.iv);beatEl.hidden=true;$('closing').hidden=true;S.playing=true;S.speed=1;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}scrollTo({top:0,behavior:'instant'})}}
 $('presentBtn').onclick=()=>present(true);
+{const x=document.createElement('button');x.id='pexit';x.textContent='Exit ✕';x.onclick=e=>{e.stopPropagation();present(false)};document.body.appendChild(x);
+ document.addEventListener('click',e=>{if(!PT.on||e.target.closest('a,button,input,select'))return;(e.clientX<innerWidth*.25?pprev:pnext)()})}
 addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PT.on&&!PT.hold)present(false)});
 if(Q.has('dev'))setDev(true);
 if(Q.get('role')==='cleaner')$('roleseg').children[1].click();
