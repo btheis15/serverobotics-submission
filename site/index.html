@@ -244,7 +244,11 @@ body.present section>.wrap{width:100%}
 body.present #top{padding-top:36px}
 body.present #replay .rhead{margin-bottom:20px}body.present #replay h2{font-size:clamp(28px,3vw,40px);margin:0}
 body.present #bigCard{min-height:0;height:calc(100vh - 190px)}
-body.present .rgrid{grid-template-columns:1fr 380px}
+@media (min-width:900px){body.present .rgrid{grid-template-columns:1fr 380px}}
+@media (max-width:899px){html.pm{overflow:auto}body.present section.cur{min-height:100svh;align-items:flex-start;padding:56px 0 48px}
+ body.present #top{padding-top:56px}body.present #bigCard{height:46svh}body.present #replay h2{font-size:24px}body.present #replay .rhead{margin-bottom:12px}body.present #replay .asub,body.present #replay .ans .eyebrow{display:none}body.present #replay .ans{padding:14px 18px}body.present .rgrid{gap:12px}
+ body.present .beat{left:12px;right:12px;bottom:34px;max-width:none;font-size:17px;padding:10px 14px}
+ body.present .closing h2{font-size:40px}}
 body.present #replay .feed{display:none}
 .rv{transform:translateY(20px) scale(.98);transition:opacity .45s ease,transform .5s cubic-bezier(.34,1.56,.64,1)}
 .rv.in,.noreveal .rv{transform:none}
@@ -854,7 +858,7 @@ function runTo(target,cb){clearInterval(PT.iv);if(PT.hold){S.t=target;S.playing=
  S.playing=true;S.hold=0;S.speed=Math.abs(target-S.t)>45?30:5;
  PT.iv=setInterval(()=>{if(target-S.t<=14&&S.speed>5)S.speed=5;if(S.t>=target-.05||S.hold>0){clearInterval(PT.iv);S.t=Math.min(S.t,target);S.playing=false;dirty=true;cb&&cb()}},40)}
 const goTo=sel=>{document.querySelectorAll('section').forEach(x=>x.classList.remove('cur'));const e=document.querySelector(sel);e.classList.add('cur');scrollTo(0,0);e.querySelectorAll('.rv').forEach((r,i)=>{r.classList.remove('in');setTimeout(()=>r.classList.add('in'),60+i*90)});views.forEach(v=>{layout(v);v.vis=true});dirty=true};
-const after=(ms,f)=>{if(!PT.hold)PT.to=setTimeout(f,ms)};
+const after=(ms,f)=>{if(!PT.hold)PT.to=setTimeout(()=>{if(document.documentElement.scrollHeight>innerHeight+40)return;f()},ms)};
 function beatStep(k){return()=>{goTo('#replay');beatEl.hidden=true;$('closing').hidden=true;const tg=BEATS[k][0];if(S.t>tg-2||S.t<(k?BEATS[k-1][0]-1:T0)||PT.hold)S.t=Math.max(T0,tg-(PT.hold?0:50));runTo(tg,()=>{showBeat(k);after(5000,pnext)})}}
 const STEPS=[
  ()=>{goTo('#top');beatEl.hidden=true;$('closing').hidden=true;after(8000,pnext)},
@@ -865,7 +869,7 @@ const STEPS=[
  ()=>{beatEl.hidden=true;$('closing').hidden=false}];
 $('pdots').innerHTML=STEPS.map(()=>'<i></i>').join('');
 function pgo(i){clearTimeout(PT.to);clearInterval(PT.iv);PT.i=Math.max(0,Math.min(STEPS.length-1,i));[...$('pdots').children].forEach((d,j)=>d.classList.toggle('on',j===PT.i));STEPS[PT.i]()}
-const pnext=()=>pgo(PT.i+1),pprev=()=>pgo(PT.i-1);
+const pnext=()=>PT.i>=STEPS.length-1?present(false):pgo(PT.i+1),pprev=()=>pgo(PT.i-1);
 function present(on,i){PT.on=on;document.body.classList.toggle('present',on);document.documentElement.classList.toggle('pm',on);if(!on)document.querySelectorAll('section').forEach(x=>x.classList.remove('cur'));
  if(on){setDev(false);S.role='host';[...$('roleseg').children].forEach((x,j)=>x.classList.toggle('on',j===0));S.sel=null;S.task=null;lastAns='';lastUnit='x';setHub('1');
   try{if(!PT.hold&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()}catch(e){}
