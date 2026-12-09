@@ -188,8 +188,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // ---------- geocoding (Nominatim, 1 req/sec, cached) ----------
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let lastReq=0;
+// US Census geocoder first (house-number accurate; JSONP, no key), OpenStreetMap as the fallback
+function census(q){return new Promise(res=>{const cb='cg'+Math.random().toString(36).slice(2),s=document.createElement('script');
+ const done=v=>{delete window[cb];s.remove();clearTimeout(t);res(v)},t=setTimeout(()=>done(null),8000);
+ window[cb]=j=>{const m=j&&j.result&&j.result.addressMatches&&j.result.addressMatches[0];done(m?{lat:+m.coordinates.y.toFixed(5),lon:+m.coordinates.x.toFixed(5)}:null)};
+ s.onerror=()=>done(null);s.src='https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=jsonp&callback='+cb+'&address='+encodeURIComponent(q);document.head.appendChild(s)})}
 async function geocode(q){
- const cache=load(LS.geo,{}),k=q.toLowerCase();if(cache[k])return cache[k];
+ const cache=load(LS.geo,{}),k='v2:'+q.toLowerCase();if(cache[k])return cache[k];
+ const c=await census(q);if(c){cache[k]=c;save(LS.geo,cache);return c}
  const wait=1100-(Date.now()-lastReq);if(wait>0)await sleep(wait);lastReq=Date.now();
  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();
   if(j[0]){const g={lat:+(+j[0].lat).toFixed(5),lon:+(+j[0].lon).toFixed(5)};cache[k]=g;save(LS.geo,cache);return g}}catch(e){}
@@ -211,9 +217,11 @@ async function addAddresses(items){
 // ---------- hubs ----------
 async function overpass(pt){
  const q=`[out:json][timeout:15];(node["shop"="laundry"](around:2000,${pt.lat},${pt.lon});way["shop"="laundry"](around:2000,${pt.lat},${pt.lon});node["amenity"="laundry"](around:2000,${pt.lat},${pt.lon});way["amenity"="laundry"](around:2000,${pt.lat},${pt.lon}););out center;`;
- try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),16000);
-  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl.signal});
-  const j=await r.json();return j.elements.map(e=>({name:(e.tags&&e.tags.name)||'Laundromat',lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon})).filter(e=>e.lat!=null);
+ // ask three public Overpass servers at once and take the first valid answer
+ const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
+ const ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl.signal}).then(r=>r.json()).then(j=>{if(!Array.isArray(j.elements))throw 0;return j});
+ try{const j=await Promise.any(['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'].map(ask));
+  ctl.abort();return j.elements.map(e=>({name:(e.tags&&e.tags.name)||'Laundromat',lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon})).filter(e=>e.lat!=null);
  }catch(e){return null}
 }
 function rank(c,us){return c.map(h=>{const inr=us.filter(u=>covered(u,h));return{...h,n:inr.length,avg:inr.length?inr.reduce((s,u)=>s+walkMi(u,h),0)/inr.length:0}}).sort((a,b)=>b.n-a.n||a.avg-b.avg)}
